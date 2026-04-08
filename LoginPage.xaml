@@ -43,7 +43,7 @@
                                  ZIndex="1">
 
                 <!-- App Title -->
-                <Label Text="TrackMate"
+                <Label Text="Service Track"
                        FontSize="36"
                        FontAttributes="Bold"
                        HorizontalOptions="Center"

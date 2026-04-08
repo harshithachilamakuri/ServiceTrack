@@ -1,4 +1,5 @@
-using ServiceTrack.Models;
+﻿using ServiceTrack.Models;
+using ServiceTrack.Services;
 namespace ServiceTrack
 {
     public partial class LoginPage : ContentPage
@@ -25,7 +26,17 @@ namespace ServiceTrack
             if (user != null)
             {
                 if (user.Role == "Customer")
+                {
+                    // Set global state only
+                    App.CurrentUser = user;
+                    App.LoggedInPhone = user.Phone;
+
+                    // JUST navigate — nothing else
                     await Navigation.PushAsync(new CustomerHomePage(user));
+                }
+
+
+
                 else
                     await Navigation.PushAsync(new HomePage(user)); // for admin/shopkeeper
             }

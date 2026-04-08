@@ -1,54 +1,55 @@
-﻿using Microsoft.Maui.Controls;
-using ServiceTrack.Models;
-using System.Xml;
+﻿using ServiceTrack.Models;
 
-namespace ServiceTrack
+namespace ServiceTrack;
+
+public partial class ProfilePage : ContentPage
 {
-    public partial class ProfilePage : ContentPage
+    private readonly User _user;
+
+    public ProfilePage(User user)
     {
-        private readonly User _user;
+        InitializeComponent();
 
-        public ProfilePage(User user)
-        {
-            InitializeComponent();
-            _user = user;
-            LoadProfile();
-        }
+        // 🔐 HARD GUARANTEE — never allow null
+        _user = user ?? throw new ArgumentNullException(nameof(user));
+    }
 
-        private void LoadProfile()
-        {
-            if (_user != null)
-            {
-                // Display info in labels
-                NameLabel.Text = _user.Username ?? "-";
-                PhoneLabel.Text = _user.Phone ?? "-";
-                EmailLabel.Text = _user.Email ?? "-";
-                RoleLabel.Text = _user.Role ?? "-";
-                BusinessLabel.Text = _user.BusinessName ?? "-";
+    // ✅ ALL UI logic moved here
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        LoadProfile();
+    }
 
-                // Fill entry fields for editing
-                NameEntry.Text = _user.Username;
-                BusinessEntry.Text = _user.BusinessName;
-            }
-            else
-            {
-                DisplayAlert("Error", "No user is logged in.", "OK");
-            }
-        }
+    // ✅ SAFE: UI is fully initialized here
+    private void LoadProfile()
+    {
+        NameLabel.Text = _user.Username ?? "-";
+        PhoneLabel.Text = _user.Phone ?? "-";
+        EmailLabel.Text = _user.Email ?? "-";
+        RoleLabel.Text = _user.Role ?? "-";
+        BusinessLabel.Text = _user.BusinessName ?? "-";
 
-        private void OnEditClicked(object sender, EventArgs e)
-        {
-            // Switch to edit mode
-            NameLabel.IsVisible = false;
-            BusinessLabel.IsVisible = false;
+        NameEntry.Text = _user.Username;
+        BusinessEntry.Text = _user.BusinessName;
+    }
 
-            NameEntry.IsVisible = true;
-            BusinessEntry.IsVisible = true;
-            SaveButton.IsVisible = true;
-            EditButton.IsVisible = false;
-        }
+    private void OnEditClicked(object sender, EventArgs e)
+    {
+        NameLabel.IsVisible = false;
+        BusinessLabel.IsVisible = false;
 
-        private async void OnSaveClicked(object sender, EventArgs e)
+        NameEntry.IsVisible = true;
+        BusinessEntry.IsVisible = true;
+
+        SaveButton.IsVisible = true;
+        EditButton.IsVisible = false;
+    }
+
+    // ✅ async Task wrapped safely
+    private async void OnSaveClicked(object sender, EventArgs e)
+    {
+        try
         {
             _user.Username = NameEntry.Text;
             _user.BusinessName = BusinessEntry.Text;
@@ -58,7 +59,6 @@ namespace ServiceTrack
             NameLabel.Text = _user.Username;
             BusinessLabel.Text = _user.BusinessName;
 
-            // Switch back to view mode
             NameLabel.IsVisible = true;
             BusinessLabel.IsVisible = true;
             NameEntry.IsVisible = false;
@@ -67,6 +67,10 @@ namespace ServiceTrack
             EditButton.IsVisible = true;
 
             await DisplayAlert("Success", "Profile updated successfully!", "OK");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Error", ex.Message, "OK");
         }
     }
 }

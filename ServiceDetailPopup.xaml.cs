@@ -1,20 +1,22 @@
 ﻿using CommunityToolkit.Maui.Views;
 using ServiceTrack.Models;
-using CommunityToolkit.Maui.Alerts;
-using CommunityToolkit.Maui.Core;
+using ServiceTrack.Services;
 
 namespace ServiceTrack;
 
 public partial class ServiceDetailPopup : Popup
 {
-    private Service _service;
+    private readonly Service _service;
+    private readonly RequestService _requestService;
 
     public ServiceDetailPopup(Service service)
     {
         InitializeComponent();
-        _service = service;
 
-        // Populate labels
+        _service = service;
+        _requestService = new RequestService(App.Database);
+
+        // Populate UI
         ItemNameLabel.Text = service.ItemName;
         CustomerNameLabel.Text = $"Customer: {service.CustomerName}";
         CustomerPhoneLabel.Text = $"Phone: {service.CustomerPhone}";
@@ -24,31 +26,20 @@ public partial class ServiceDetailPopup : Popup
         RemainingLabel.Text = $"Remaining: ₹{service.Balance}";
         DeadlineLabel.Text = $"Deadline: {service.DeadlineString}";
 
-        // Set status picker
         StatusPicker.SelectedItem = service.Status;
     }
 
-    private void OnSaveStatusClicked(object sender, EventArgs e)
+    private async void OnSaveStatusClicked(object sender, EventArgs e)
     {
         var newStatus = StatusPicker.SelectedItem?.ToString();
-        if (!string.IsNullOrEmpty(newStatus) && newStatus != _service.Status)
-        {
-            _service.Status = newStatus;
-            _service.CustomerNotified = false; // mark as not notified
 
-            // Save updated service
-            _ = App.Database.SaveServiceAsync(_service);
+        if (string.IsNullOrWhiteSpace(newStatus))
+            return;
 
-            // Show toast notification (synchronous)
-            var toast = Toast.Make(
-                $"Customer {_service.CustomerName} should be notified: Status changed to {_service.Status}",
-                ToastDuration.Short, 12);
-            toast.Show();
+        await _requestService.UpdateServiceStatusAsync(_service, newStatus);
 
-            Close(); // close the popup
-        }
+        Close();
     }
-
 
     private void OnCloseClicked(object sender, EventArgs e)
     {

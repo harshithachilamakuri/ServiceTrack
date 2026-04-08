@@ -21,7 +21,7 @@
             HorizontalOptions="Center">
 
             <!-- App Logo or Title -->
-            <Label Text="TrackMate"
+            <Label Text="Service Track"
                    FontSize="34"
                    FontAttributes="Bold"
                    TextColor="White"

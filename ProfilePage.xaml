@@ -24,16 +24,22 @@
                 >
                 <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
                     <Image
-                        Source="profile_placeholder.png"
-                        WidthRequest="120"
-                        HeightRequest="120"
-                        Aspect="AspectFill"
-                        Margin="0,0,0,10"
-                        Clip="120,120,120,120">
+        Source="profile_placeholder.png"
+        WidthRequest="120"
+        HeightRequest="120"
+        Aspect="AspectFill"
+        Margin="0,0,0,10">
+                            <Image.Clip>
+                                <EllipseGeometry
+                Center="60,60"
+                RadiusX="60"
+                RadiusY="60" />
+                            </Image.Clip>
                         <Image.Shadow>
                             <Shadow Brush="#66000000" Offset="2,4" Radius="8" />
-                        </Image.Shadow>
+                        </Image.Shadow> 
                     </Image>
+
                     <Label
                         Text="User Profile"
                         FontSize="24"

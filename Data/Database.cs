@@ -149,6 +149,25 @@ namespace ServiceTrack.Data
                 .Where(s => s.ShopkeeperPhone == phone)
                 .ToListAsync();
         }
+        public Task<int> UpdateRequestAsync(ServiceRequest request)
+      => _db.UpdateAsync(request);
+        public async Task<List<Service>> GetUnnotifiedServicesForCustomerAsync(string customerPhone)
+        {
+            return await _db
+                .Table<Service>()
+                .Where(s => s.CustomerPhone == customerPhone && !s.CustomerNotified)
+                .ToListAsync();
+        }
+        public async Task<Service?> GetLatestServiceForCustomerAsync(string customerPhone)
+        {
+            return await _db
+                .Table<Service>()
+                .Where(s => s.CustomerPhone == customerPhone)
+                .OrderByDescending(s => s.CreatedAt)
+                .FirstOrDefaultAsync();
+        }
+
+
 
 
 
